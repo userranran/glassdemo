@@ -260,7 +260,7 @@ public final class TabGlassBar extends View {
         Path p = new Path();
         p.addRoundRect(pill, r, r, Path.Direction.CW);
 
-        // ① 背景重绘（裁成滑块形状）—— 就是酷安的 inverse-layer 重绘
+        // ① 背景重绘（裁成滑块形状）—— 酷安的 inverse-layer 重绘
         canvas.save();
         canvas.clipPath(p);
         canvas.drawRenderNode(bgNode);
@@ -269,7 +269,7 @@ public final class TabGlassBar extends View {
         // ② 白色玻璃层：上亮下沉，透出一点背景
         pillPaint.setStyle(Paint.Style.FILL);
         pillPaint.setShader(new android.graphics.LinearGradient(0, pill.top, 0, pill.bottom,
-                new int[]{0xC8FFFFFF, 0xB2FFFFFF, 0x99FFFFFF},
+                new int[]{0x66FFFFFF, 0x55FFFFFF, 0x44FFFFFF},
                 new float[]{0f, 0.55f, 1f}, android.graphics.Shader.TileMode.CLAMP));
         canvas.drawRoundRect(pill, r, r, pillPaint);
         pillPaint.setShader(null);
@@ -283,11 +283,18 @@ public final class TabGlassBar extends View {
         canvas.drawRoundRect(arc, r, r, pillPaint);
         pillPaint.setShader(null);
 
-        // ④ 极淡的外沿（避免"脏圈"，只用 12% 白）
+        // ④ 外沿：极淡（避免"脏圈"）
         edgePaint.setStyle(Paint.Style.STROKE);
         edgePaint.setStrokeWidth(Math.max(2f, pillH * 0.03f));
         edgePaint.setColor(0x33FFFFFF);
         canvas.drawRoundRect(pill, r, r, edgePaint);
+
+        // ⑤ 底部内阴影（玻璃厚度感）
+        edgePaint.setStyle(Paint.Style.STROKE);
+        edgePaint.setStrokeWidth(Math.max(2f, pillH * 0.05f));
+        edgePaint.setColor(0x1A000000);
+        RectF inner = new RectF(pill.left + 1, pill.top + 1, pill.right - 1, pill.bottom - 1);
+        canvas.drawRoundRect(inner, r, r, edgePaint);
     }
 
     private void drawCenterPlus(Canvas canvas, int h) {
@@ -321,31 +328,60 @@ public final class TabGlassBar extends View {
     }
 
     private void drawIcon(Canvas canvas, int idx, float cx, float cy, boolean sel) {
-        float r = getHeight() * 0.105f;
+        float r = getHeight() * 0.115f;
+        int col = sel ? GREEN : 0xFF111111;
+        // 用描边画笔（Stroke）画圆润线条图标，比实心几何更像酷安
+        labelPaint.setStyle(Paint.Style.STROKE);
+        labelPaint.setStrokeCap(Paint.Cap.ROUND);
+        labelPaint.setStrokeJoin(Paint.Join.ROUND);
+        labelPaint.setStrokeWidth(r * 0.26f);
+        labelPaint.setColor(col);
+
         iconPath.reset();
         switch (idx) {
-            case 0:
-                iconPath.addRoundRect(cx - r * 0.78f, cy - r * 0.10f, cx + r * 0.78f, cy + r * 0.86f,
-                        r * 0.30f, r * 0.30f, Path.Direction.CW);
-                iconPath.moveTo(cx - r * 0.92f, cy + r * 0.02f);
-                iconPath.lineTo(cx, cy - r * 0.92f);
-                iconPath.lineTo(cx + r * 0.92f, cy + r * 0.02f);
+            case 0: {   // 首页：圆角房子（描边）
+                iconPath.moveTo(cx - r * 0.95f, cy - r * 0.05f);
+                iconPath.lineTo(cx, cy - r * 0.95f);
+                iconPath.lineTo(cx + r * 0.95f, cy - r * 0.05f);
+                iconPath.lineTo(cx + r * 0.95f, cy + r * 0.85f);
+                iconPath.lineTo(cx - r * 0.95f, cy + r * 0.85f);
                 iconPath.close();
+                canvas.drawPath(iconPath, labelPaint);
+                // 门
+                canvas.drawRoundRect(cx - r * 0.28f, cy + r * 0.28f, cx + r * 0.28f, cy + r * 0.85f,
+                        r * 0.2f, r * 0.2f, labelPaint);
                 break;
-            case 1:
-                iconPath.addRoundRect(cx - r * 0.86f, cy - r * 0.86f, cx + r * 0.86f, cy + r * 0.86f,
-                        r * 0.30f, r * 0.30f, Path.Direction.CW);
+            }
+            case 1: {   // 数码：手机（描边圆角矩形 + 底部小圆）
+                canvas.drawRoundRect(cx - r * 0.62f, cy - r * 0.95f, cx + r * 0.62f, cy + r * 0.95f,
+                        r * 0.36f, r * 0.36f, labelPaint);
+                labelPaint.setStyle(Paint.Style.FILL);
+                canvas.drawCircle(cx, cy + r * 0.55f, r * 0.13f, labelPaint);
                 break;
-            case 3:
-                iconPath.addCircle(cx, cy, r * 0.92f, Path.Direction.CW);
+            }
+            case 3: {   // 发现：罗盘（圆 + 斜指针）
+                canvas.drawCircle(cx, cy, r * 0.92f, labelPaint);
+                labelPaint.setStyle(Paint.Style.FILL);
+                canvas.save();
+                canvas.rotate(-45f, cx, cy);
+                iconPath.reset();
+                iconPath.moveTo(cx, cy - r * 0.55f);
+                iconPath.lineTo(cx + r * 0.18f, cy + r * 0.12f);
+                iconPath.lineTo(cx - r * 0.18f, cy + r * 0.12f);
+                iconPath.close();
+                canvas.drawPath(iconPath, labelPaint);
+                canvas.restore();
                 break;
-            default:
-                iconPath.addCircle(cx, cy - r * 0.34f, r * 0.58f, Path.Direction.CW);
-                iconPath.addRoundRect(cx - r * 0.92f, cy + r * 0.16f, cx + r * 0.92f, cy + r * 1.15f,
-                        r * 0.92f, r * 0.92f, Path.Direction.CW);
+            }
+            default: {  // 我的：圆头 + 圆肩（描边）
+                canvas.drawCircle(cx, cy - r * 0.35f, r * 0.5f, labelPaint);
+                iconPath.reset();
+                iconPath.moveTo(cx - r * 0.95f, cy + r * 1.0f);
+                iconPath.quadTo(cx, cy + r * 0.22f, cx + r * 0.95f, cy + r * 1.0f);
+                canvas.drawPath(iconPath, labelPaint);
                 break;
+            }
         }
-        labelPaint.setColor(sel ? GREEN : 0xFF111111);
-        canvas.drawPath(iconPath, labelPaint);
+        labelPaint.setStyle(Paint.Style.FILL);
     }
 }
