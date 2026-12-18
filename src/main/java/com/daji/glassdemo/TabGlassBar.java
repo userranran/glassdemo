@@ -257,36 +257,36 @@ public final class TabGlassBar extends View {
 
     private void drawSelection(Canvas canvas, RectF pill, float pillH) {
         float r = pillH * 0.5f;
-        // ① 先画背景（同一 RenderNode，裁成滑块形状）
-        //    加一点点放大 → 视觉上像透镜
-        canvas.save();
         Path p = new Path();
         p.addRoundRect(pill, r, r, Path.Direction.CW);
-        canvas.clipPath(p);
+
+        // ① 背景重绘（裁成滑块形状）—— 就是酷安的 inverse-layer 重绘
         canvas.save();
-        canvas.scale(1.06f, 1.06f, pill.centerX(), pill.centerY());
+        canvas.clipPath(p);
         canvas.drawRenderNode(bgNode);
         canvas.restore();
-        canvas.restore();
-        // ② 白玻璃层（很薄，透出背景）
+
+        // ② 白色玻璃层：上亮下沉，透出一点背景
         pillPaint.setStyle(Paint.Style.FILL);
         pillPaint.setShader(new android.graphics.LinearGradient(0, pill.top, 0, pill.bottom,
-                new int[]{0x66FFFFFF, 0x4DFFFFFF, 0x33FFFFFF},
-                new float[]{0f, 0.5f, 1f}, android.graphics.Shader.TileMode.CLAMP));
+                new int[]{0xD9FFFFFF, 0xC4FFFFFF, 0xA8FFFFFF},
+                new float[]{0f, 0.55f, 1f}, android.graphics.Shader.TileMode.CLAMP));
         canvas.drawRoundRect(pill, r, r, pillPaint);
         pillPaint.setShader(null);
-        // ②b 顶部亮弧（玻璃曲面的高光）
-        RectF arc = new RectF(pill.left + r * 0.5f, pill.top + r * 0.18f,
-                pill.right - r * 0.5f, pill.top + r * 1.15f);
+
+        // ③ 顶部亮弧（玻璃曲面高光，不是整圈描边）
+        RectF arc = new RectF(pill.left + r * 0.45f, pill.top + r * 0.10f,
+                pill.right - r * 0.45f, pill.top + r * 1.05f);
         pillPaint.setShader(new android.graphics.LinearGradient(0, arc.top, 0, arc.bottom,
-                new int[]{0xCCFFFFFF, 0x55FFFFFF, 0x00FFFFFF},
-                new float[]{0f, 0.42f, 1f}, android.graphics.Shader.TileMode.CLAMP));
+                new int[]{0xFFFFFFFF, 0x66FFFFFF, 0x00FFFFFF},
+                new float[]{0f, 0.4f, 1f}, android.graphics.Shader.TileMode.CLAMP));
         canvas.drawRoundRect(arc, r, r, pillPaint);
         pillPaint.setShader(null);
-        // ③ 亮边
+
+        // ④ 极淡的外沿（避免"脏圈"，只用 12% 白）
         edgePaint.setStyle(Paint.Style.STROKE);
-        edgePaint.setStrokeWidth(Math.max(2f, pillH * 0.04f));
-        edgePaint.setColor(0xE6FFFFFF);
+        edgePaint.setStrokeWidth(Math.max(2f, pillH * 0.03f));
+        edgePaint.setColor(0x33FFFFFF);
         canvas.drawRoundRect(pill, r, r, edgePaint);
     }
 
