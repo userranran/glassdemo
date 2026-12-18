@@ -257,15 +257,24 @@ public final class TabGlassBar extends View {
 
     private void drawSelection(Canvas canvas, RectF pill, float pillH) {
         float r = pillH * 0.5f;
+        // ① 先画背景（同一 RenderNode，裁成滑块形状）
+        canvas.save();
+        Path p = new Path();
+        p.addRoundRect(pill, r, r, Path.Direction.CW);
+        canvas.clipPath(p);
+        canvas.drawRenderNode(bgNode);
+        canvas.restore();
+        // ② 白玻璃层
         pillPaint.setStyle(Paint.Style.FILL);
         pillPaint.setShader(new android.graphics.LinearGradient(0, pill.top, 0, pill.bottom,
-                new int[]{0xCCFFFFFF, 0xB8FFFFFF, 0xA6FFFFFF},
+                new int[]{0x99FFFFFF, 0x80FFFFFF, 0x66FFFFFF},
                 new float[]{0f, 0.5f, 1f}, android.graphics.Shader.TileMode.CLAMP));
         canvas.drawRoundRect(pill, r, r, pillPaint);
         pillPaint.setShader(null);
+        // ③ 亮边
         edgePaint.setStyle(Paint.Style.STROKE);
         edgePaint.setStrokeWidth(Math.max(2f, pillH * 0.04f));
-        edgePaint.setColor(0xCCFFFFFF);
+        edgePaint.setColor(0xE6FFFFFF);
         canvas.drawRoundRect(pill, r, r, edgePaint);
     }
 
