@@ -99,7 +99,7 @@ public final class TabGlassBar extends View {
     }
     public int getSelected() { return selected; }
 
-    private float barInset() { return getWidth() * 0f; }
+    private float barInset() { return getWidth() * 0.048f; }
     private float slotW() { return (getWidth() - barInset() * 2f) / N; }
     private float slotCenter(int i) { return barInset() + slotW() * (i + 0.5f); }
 
@@ -216,7 +216,7 @@ public final class TabGlassBar extends View {
         // 乳白薄层（酷安底栏偏白）
         pillPaint.setStyle(Paint.Style.FILL);
         pillPaint.setShader(null);
-        pillPaint.setColor(0x66FFFFFF);
+        pillPaint.setColor(0xB8FFFFFF);
         canvas.drawRect(wheelRect, pillPaint);
         canvas.restore();
 
@@ -258,18 +258,30 @@ public final class TabGlassBar extends View {
     private void drawSelection(Canvas canvas, RectF pill, float pillH) {
         float r = pillH * 0.5f;
         // ① 先画背景（同一 RenderNode，裁成滑块形状）
+        //    加一点点放大 → 视觉上像透镜
         canvas.save();
         Path p = new Path();
         p.addRoundRect(pill, r, r, Path.Direction.CW);
         canvas.clipPath(p);
+        canvas.save();
+        canvas.scale(1.06f, 1.06f, pill.centerX(), pill.centerY());
         canvas.drawRenderNode(bgNode);
         canvas.restore();
-        // ② 白玻璃层
+        canvas.restore();
+        // ② 白玻璃层（很薄，透出背景）
         pillPaint.setStyle(Paint.Style.FILL);
         pillPaint.setShader(new android.graphics.LinearGradient(0, pill.top, 0, pill.bottom,
-                new int[]{0x33FFFFFF, 0x2AFFFFFF, 0x22FFFFFF},
+                new int[]{0x66FFFFFF, 0x4DFFFFFF, 0x33FFFFFF},
                 new float[]{0f, 0.5f, 1f}, android.graphics.Shader.TileMode.CLAMP));
         canvas.drawRoundRect(pill, r, r, pillPaint);
+        pillPaint.setShader(null);
+        // ②b 顶部亮弧（玻璃曲面的高光）
+        RectF arc = new RectF(pill.left + r * 0.5f, pill.top + r * 0.18f,
+                pill.right - r * 0.5f, pill.top + r * 1.15f);
+        pillPaint.setShader(new android.graphics.LinearGradient(0, arc.top, 0, arc.bottom,
+                new int[]{0xCCFFFFFF, 0x55FFFFFF, 0x00FFFFFF},
+                new float[]{0f, 0.42f, 1f}, android.graphics.Shader.TileMode.CLAMP));
+        canvas.drawRoundRect(arc, r, r, pillPaint);
         pillPaint.setShader(null);
         // ③ 亮边
         edgePaint.setStyle(Paint.Style.STROKE);
