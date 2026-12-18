@@ -254,7 +254,7 @@ public final class TabGlassBar extends GlassLayerView {
             if (!deforming) {
                 // 静息：圆角矩形玻璃块（宽=槽位*0.94、高=栏高*0.78、圆角=半高）
                 thumb.drawRest(canvas, glassBmp, cx0, cy0, pillW, pillH, radius,
-                        38f, pillH * 0.30f, 0.30f, false);
+                        44f, pillH * 0.34f, 0.18f, false);
             } else {
                 // 拖动：液态形变（两团分开 + 连桥变细），形变量随速度
                 float deform = Math.min(1f, Math.max(speed / 4200f, (stretch - 1f) * 2.2f));
@@ -266,8 +266,8 @@ public final class TabGlassBar extends GlassLayerView {
                 float r = pillH * 0.5f * (1f - deform * 0.14f);
                 float bridgeW = pillH * (1f - deform * 0.42f);
                 thumb.drawDeform(canvas, glassBmp, hx, cy0, tx, cy0, r, bridgeW,
-                        38f * (1f + deform * 0.5f), pillH * 0.30f * (1f - deform * 0.2f),
-                        0.30f, false);
+                        44f * (1f + deform * 0.5f), pillH * 0.34f * (1f - deform * 0.2f),
+                        0.18f, false);
             }
         }
 
@@ -376,21 +376,21 @@ public final class TabGlassBar extends GlassLayerView {
         return v < lo ? lo : (v > hi ? hi : v);
     }
 
-    /** 中间固定绿色圆角方形 + 白色加号。 */
+    /** 中间固定绿色扁椭圆 + 白色加号。 */
     private void drawCenterPlus(Canvas canvas, int h) {
         float cx = slotCenter(2);
         float cy = h * 0.5f;
-        float half = h * 0.30f;
-        float r = half * 0.55f;
+        float rx = h * 0.40f;      // 横向半径（扁椭圆）
+        float ry = h * 0.28f;
         circlePaint.setStyle(Paint.Style.FILL);
-        circlePaint.setShader(new LinearGradient(cx, cy - half, cx, cy + half,
+        circlePaint.setShader(new LinearGradient(cx, cy - ry, cx, cy + ry,
                 new int[]{GREEN, GREEN_DEEP},
                 new float[]{0f, 1f}, Shader.TileMode.CLAMP));
-        canvas.drawRoundRect(cx - half, cy - half, cx + half, cy + half, r, r, circlePaint);
+        canvas.drawRoundRect(cx - rx, cy - ry, cx + rx, cy + ry, ry, ry, circlePaint);
         circlePaint.setShader(null);
 
         circlePaint.setColor(0xFFFFFFFF);
-        float bar = half * 0.52f, thick = half * 0.16f;
+        float bar = rx * 0.42f, thick = ry * 0.17f;
         canvas.drawRoundRect(cx - bar, cy - thick, cx + bar, cy + thick, thick, thick, circlePaint);
         canvas.drawRoundRect(cx - thick, cy - bar, cx + thick, cy + bar, thick, thick, circlePaint);
     }
@@ -407,12 +407,12 @@ public final class TabGlassBar extends GlassLayerView {
             float x = slotCenter(i);
             boolean sel = Math.abs(thumbPos - x) < slotW() * 0.5f;
 
-            drawIcon(canvas, i, x, h * 0.40f, colored && sel);
+            drawIcon(canvas, i, x, h * 0.34f, colored && sel);
 
             labelPaint.setTextSize(textSize);
             labelPaint.setColor(colored ? (sel ? GREEN : 0xFF111111) : 0xFF111111);
             Paint.FontMetrics fm = labelPaint.getFontMetrics();
-            float baseY = h * 0.72f - (fm.descent + fm.ascent) * 0.5f;
+            float baseY = h * 0.70f - (fm.descent + fm.ascent) * 0.5f;
             canvas.drawText(LABELS[i], x, baseY, labelPaint);
         }
     }

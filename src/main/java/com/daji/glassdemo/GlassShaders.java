@@ -293,7 +293,7 @@ public final class GlassShaders {
         + "    acc.r += content.eval(c0 + disp).r * 0.34;\n"
         + "    acc.g += content.eval(c0).g * 0.34;\n"
         + "    acc.b += content.eval(c0 - disp).b * 0.34;\n"
-        + "    acc.a = max(max(content.eval(c0 + disp).a, content.eval(c0).a), content.eval(c0 - disp).a);\n"
-        + "    return acc * 1.0;\n"
+        + "    acc.a = 1.0;   // SDF 内一律不透明（形状由 sd<0 决定）\n"
+        + "    return acc;\n"
         + "}\n";
 }

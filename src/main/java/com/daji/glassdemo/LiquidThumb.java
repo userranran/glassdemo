@@ -70,6 +70,12 @@ public final class LiquidThumb {
         paint.setShader(null);
 
         glassOverlay(canvas, rect, radius, alpha);
+        // 细白描边（酷安选中块有一圈很亮的边）
+        edge.setStyle(Paint.Style.STROKE);
+        edge.setStrokeWidth(Math.max(2f, radius * 0.06f));
+        edge.setColor(0xCCFFFFFF);
+        edge.setShader(null);
+        canvas.drawPath(path, edge);
     }
 
     /**
@@ -118,6 +124,11 @@ public final class LiquidThumb {
         rect.set(Math.min(hx, tx) - r, Math.min(hy, ty) - r,
                 Math.max(hx, tx) + r, Math.max(hy, ty) + r);
         glassOverlay(canvas, rect, r, alpha);
+        edge.setStyle(Paint.Style.STROKE);
+        edge.setStrokeWidth(Math.max(2f, r * 0.06f));
+        edge.setColor(0xCCFFFFFF);
+        edge.setShader(null);
+        canvas.drawPath(path, edge);
     }
 
     /** 白色玻璃层 + 顶部亮弧（共用）。 */
