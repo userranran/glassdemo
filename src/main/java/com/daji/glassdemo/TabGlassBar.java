@@ -93,7 +93,7 @@ public final class TabGlassBar extends GlassLayerView {
         invalidate();
     }
 
-    private float barInset() { return getWidth() * 0.032f; }
+    private float barInset() { return getWidth() * 0.0f; }
     private float slotW() { return (getWidth() - barInset() * 2f) / N; }
     private float slotCenter(int i) { return barInset() + slotW() * (i + 0.5f); }
 
@@ -241,20 +241,20 @@ public final class TabGlassBar extends GlassLayerView {
         // ── ③ 选中块：静息 = 严格圆角矩形；拖动 = SDF 液态形变 ──────
         //    注意层序：先把滑块（玻璃）画掉，再画图标/文字，保证选中项内容永远在最上层。
         float slot = slotW();
-        float pillH = h * 0.78f;
-        float pillW = slot * 0.94f;
+        float pillH = h * 0.72f;
+        float pillW = Math.min(slot * 1.02f, w - 2 * barInset());
         float speed = Math.abs(thumbVel);
         float cx0 = clamp(thumbPos, barInset() + pillW * 0.5f, w - barInset() - pillW * 0.5f);
         float cy0 = h * 0.5f;
         float radius = pillH * 0.5f;
 
-        boolean deforming = (speed > 120f || Math.abs(stretch - 1f) > 0.02f) && glassBmp != null;
+        boolean deforming = (dragging && speed > 150f) && glassBmp != null;
 
         if (glassBmp != null) {
             if (!deforming) {
                 // 静息：圆角矩形玻璃块（宽=槽位*0.94、高=栏高*0.78、圆角=半高）
                 thumb.drawRest(canvas, glassBmp, cx0, cy0, pillW, pillH, radius,
-                        44f, pillH * 0.34f, 0.18f, false);
+                        44f, pillH * 0.34f, 0.5f, false);
             } else {
                 // 拖动：液态形变（两团分开 + 连桥变细），形变量随速度
                 float deform = Math.min(1f, Math.max(speed / 4200f, (stretch - 1f) * 2.2f));
@@ -267,7 +267,7 @@ public final class TabGlassBar extends GlassLayerView {
                 float bridgeW = pillH * (1f - deform * 0.42f);
                 thumb.drawDeform(canvas, glassBmp, hx, cy0, tx, cy0, r, bridgeW,
                         44f * (1f + deform * 0.5f), pillH * 0.34f * (1f - deform * 0.2f),
-                        0.18f, false);
+                        0.5f, false);
             }
         }
 
@@ -380,8 +380,8 @@ public final class TabGlassBar extends GlassLayerView {
     private void drawCenterPlus(Canvas canvas, int h) {
         float cx = slotCenter(2);
         float cy = h * 0.5f;
-        float rx = h * 0.40f;      // 横向半径（扁椭圆）
-        float ry = h * 0.28f;
+        float rx = h * 0.32f;      // 横向半径（实测 147/230）
+        float ry = h * 0.226f;     // 实测 104/230
         circlePaint.setStyle(Paint.Style.FILL);
         circlePaint.setShader(new LinearGradient(cx, cy - ry, cx, cy + ry,
                 new int[]{GREEN, GREEN_DEEP},
@@ -401,7 +401,7 @@ public final class TabGlassBar extends GlassLayerView {
      *                因为滑块里的颜色会由折射 + 白色蒙版混合出来）
      */
     private void drawIconsAndLabels(Canvas canvas, int h, boolean colored) {
-        float textSize = h * 0.175f;
+        float textSize = h * 0.145f;
         for (int i = 0; i < N; i++) {
             if (i == 2) continue;
             float x = slotCenter(i);

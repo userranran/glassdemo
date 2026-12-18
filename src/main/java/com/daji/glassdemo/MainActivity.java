@@ -57,8 +57,8 @@ public final class MainActivity extends Activity implements View.OnTouchListener
         bottomBar.setBackdrop(provider);
         bottomBar.setOnTabSelected(i -> { /* 可切换内容页 */ });
         bottomBar.setConfig(cfg);
-        root.addView(bottomBar, lp(ViewGroup.LayoutParams.MATCH_PARENT, (int) dp(68), Gravity.BOTTOM,
-                (int) dp(16), (int) dp(20)));
+        root.addView(bottomBar, lp(ViewGroup.LayoutParams.MATCH_PARENT, (int) dp(64), Gravity.BOTTOM,
+                0, 0));
 
         // 提示文字
         TextView tip = new TextView(this);
