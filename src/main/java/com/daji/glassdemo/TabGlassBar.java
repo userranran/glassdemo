@@ -216,7 +216,7 @@ public final class TabGlassBar extends View {
         // 乳白薄层（酷安底栏偏白）
         pillPaint.setStyle(Paint.Style.FILL);
         pillPaint.setShader(null);
-        pillPaint.setColor(0xC8FFFFFF);
+        pillPaint.setColor(0x66FFFFFF);
         canvas.drawRect(wheelRect, pillPaint);
         canvas.restore();
 
@@ -267,7 +267,7 @@ public final class TabGlassBar extends View {
         // ② 白玻璃层
         pillPaint.setStyle(Paint.Style.FILL);
         pillPaint.setShader(new android.graphics.LinearGradient(0, pill.top, 0, pill.bottom,
-                new int[]{0x99FFFFFF, 0x80FFFFFF, 0x66FFFFFF},
+                new int[]{0x33FFFFFF, 0x2AFFFFFF, 0x22FFFFFF},
                 new float[]{0f, 0.5f, 1f}, android.graphics.Shader.TileMode.CLAMP));
         canvas.drawRoundRect(pill, r, r, pillPaint);
         pillPaint.setShader(null);
