@@ -28,7 +28,7 @@ import java.util.Locale;
 public final class MainActivity extends Activity implements View.OnTouchListener {
 
     private FrameLayout root;
-    private BackdropView backdrop;
+    private BackdropLayer backdrop;
     private TabGlassBar bottomBar;
 
     private GlassConfig cfg;
@@ -41,20 +41,13 @@ public final class MainActivity extends Activity implements View.OnTouchListener
         root = new FrameLayout(this);
         root.setBackgroundColor(0xFF0A0E12);
 
-        backdrop = new BackdropView(this);
-        backdrop.setDragEnabled(false);
+        backdrop = new BackdropLayer(this);
         root.addView(backdrop, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        GlassLayerView.Provider provider = new GlassLayerView.Provider() {
-            @Override public Bitmap snapshot() { return backdrop.snapshot(); }
-            @Override public float left() { return 0f; }
-            @Override public float top() { return 0f; }
-        };
-
         // 底部胶囊导航条（液玻 Tab，带弹簧滑块）
         bottomBar = new TabGlassBar(this);
-        bottomBar.setBackdrop(provider);
+        bottomBar.setBackdrop(backdrop);
         bottomBar.setOnTabSelected(i -> { /* 可切换内容页 */ });
         bottomBar.setConfig(cfg);
         root.addView(bottomBar, lp(ViewGroup.LayoutParams.MATCH_PARENT, (int) dp(64), Gravity.BOTTOM,
